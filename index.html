@@ -1278,10 +1278,9 @@ function fichaOpen(id){
   else h+='<div class="stack" style="gap:4px">'+R.map(function(r){var q=qty(r.id,m.id),lw=q<(m.min||0);return '<div class="row sb small"><span>'+esc(r.nome)+'</span><span><b>'+qs(q,m)+'</b> <span class="muted">(mín. '+qs(m.min||0,m)+')</span> '+(lw?'<span class="pill warn">Baixo</span>':'')+'</span></div>'}).join('')+'</div>';
   h+='<div class="h2" style="margin:4px 0 0">Para que serve</div><div class="small">'+((c&&c.indic)?esc(c.indic):'<span class="muted">Indicação ainda não cadastrada no catálogo. Consulte a bula do frasco.</span>')+'</div>';
   h+='<div class="h2" style="margin:4px 0 0">Dose</div><div class="small">'+esc(doseMed(m))+'</div>';
-  if(c&&c.posol)h+='<div class="small"><b>Posologia na bula:</b> '+esc(c.posol)+'</div>';
   if(c&&c.via&&c.via.length)h+='<div class="small"><b>Via:</b> '+esc(c.via.join(', '))+(c.especies&&c.especies.length?' · <b>Espécies:</b> '+esc(c.especies.join(', ')):'')+'</div>';
   if(c&&c.contra)h+='<div class="small"><b>Contraindicações / cuidados:</b> '+esc(c.contra)+'</div>';
-  if(!c||(!c.indic&&!c.posol&&!c.contra))h+='<div class="note info"><div>Este produto ainda não tem o resumo da bula no catálogo. Consulte a bula impressa.</div></div>';
+  if(!c||(!c.indic&&!c.contra))h+='<div class="note info"><div>Este produto ainda não tem o resumo da bula no catálogo. Consulte a bula impressa.</div></div>';
   var alt=alternativas(m,null);
   if(alt.length)h+='<div class="h2" style="margin:4px 0 0">Mesmo princípio ativo em estoque</div>'+alt.map(function(a){return '<div class="row sb small"><span class="clk" data-act="ficha" data-v="'+esc(a.m.id)+'"><b>'+esc(a.m.nome)+'</b></span><span>'+qs(a.q,a.m)+'</span></div>'}).join('');
   h+='<div class="small muted">Resumo para consulta rápida. A bula original e a orientação do veterinário valem sempre.</div>';
@@ -1669,7 +1668,6 @@ function catForm(rev){
     '<div class="field"><label for="k-via">Via de aplicação</label><input class="input t" id="k-via" data-keep value="'+esc((c.via||[]).join(', '))+'"></div></div>'+
     '<div class="field"><label for="k-ativos">Princípio ativo (separe por vírgula)</label><input class="input t" id="k-ativos" data-keep value="'+esc((c.ativos||[]).join(', '))+'"></div>'+
     '<div class="field"><label for="k-indic">Para que serve (indicação)</label><textarea class="input t" id="k-indic" data-keep rows="2">'+v('indic')+'</textarea></div>'+
-    '<div class="field"><label for="k-posol">Posologia na bula</label><textarea class="input t" id="k-posol" data-keep rows="2">'+v('posol')+'</textarea></div>'+
     '<div class="field"><label for="k-contra">Contraindicações e cuidados</label><textarea class="input t" id="k-contra" data-keep rows="2">'+v('contra')+'</textarea></div>'+
     '<div class="field"><label for="k-bc">Códigos de barras (um por linha)</label><textarea class="input t" id="k-bc" data-keep rows="3">'+esc((c.barcodes||[]).join('\n'))+'</textarea></div>'+
     '<div class="field"><label for="k-obs">Observações da bula</label><textarea class="input t" id="k-obs" data-keep rows="2">'+v('obs')+'</textarea></div>'+
@@ -2037,7 +2035,7 @@ document.addEventListener('click',function(ev){
     var dup=null;bcs.forEach(function(b){D.catalogo.forEach(function(o){if(o.id!==kid&&(o.barcodes||[]).indexOf(b)>-1)dup=o})});
     if(dup){toast('Esse código já está em '+dup.nome+' ('+dup.lab+')');return}
     var kok=!!($('#k-ok')||{}).checked,kkg=parseNum(g('k-kg')),kfx=parseNum(g('k-fx')),kfr=parseNum(g('k-fr')),kcar=g('k-car').trim();
-    DB.batch([{op:'set',col:'catalogo',id:kid,data:{nome:kn,lab:kl,cat:(g('k-unid')==='un'?'mat':g('k-cat')),unid:g('k-unid')||'ml',unidade:(g('k-unid')==='ml'?'mL':'outro'),ativos:g('k-ativos').split(',').map(function(x){return norm(x).trim()}).filter(Boolean),indic:g('k-indic').trim(),posol:g('k-posol').trim(),contra:g('k-contra').trim(),frasco:kfr||null,kgMl:kkg||null,fixo:kfx||null,carencia:kcar===''?null:Math.round(parseNum(kcar)),carenciaLeite:g('k-lt').trim()||null,via:g('k-via').split(',').map(function(x){return x.trim()}).filter(Boolean),barcodes:bcs,obs:g('k-obs').trim(),conferido:kok,pend:kok?[]:((kcur&&kcur.pend)||[]),atualizadoPor:S.profile.nome,atualizadoEm:Date.now()}}]);
+    DB.batch([{op:'set',col:'catalogo',id:kid,data:{nome:kn,lab:kl,cat:(g('k-unid')==='un'?'mat':g('k-cat')),unid:g('k-unid')||'ml',unidade:(g('k-unid')==='ml'?'mL':'outro'),ativos:g('k-ativos').split(',').map(function(x){return norm(x).trim()}).filter(Boolean),indic:g('k-indic').trim(),contra:g('k-contra').trim(),frasco:kfr||null,kgMl:kkg||null,fixo:kfx||null,carencia:kcar===''?null:Math.round(parseNum(kcar)),carenciaLeite:g('k-lt').trim()||null,via:g('k-via').split(',').map(function(x){return x.trim()}).filter(Boolean),barcodes:bcs,obs:g('k-obs').trim(),conferido:kok,pend:kok?[]:((kcur&&kcur.pend)||[]),atualizadoPor:S.profile.nome,atualizadoEm:Date.now()}}]);
     if(S.satab==='rev'){S.revId=revNextId(kid);toast(kok?'Salvo e conferido':'Salvo');}
     else{S.catEdit=null;toast(kok?'Salvo e conferido':'Salvo');}
   }
